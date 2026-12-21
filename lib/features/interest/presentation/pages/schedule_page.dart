@@ -128,10 +128,7 @@ class _HeaderStat extends StatelessWidget {
 }
 
 class _InstallmentCard extends StatelessWidget {
-  const _InstallmentCard({
-    required this.row,
-    required this.intervalDays,
-  });
+  const _InstallmentCard({required this.row, required this.intervalDays});
 
   final InstallmentRow row;
   final int intervalDays;

@@ -1,6 +1,6 @@
 {
-    "name": "Calculadora de Juros",
-    "short_name": "Juros",
+    "name": "Juros Fácil",
+    "short_name": "Juros Fácil",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#1B6B52",

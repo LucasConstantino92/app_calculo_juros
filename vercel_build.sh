@@ -30,7 +30,7 @@ EOF
   git config --global url."git@github.com:LucasConstantino92/lm_core".insteadOf "https://github.com/LucasConstantino92/lm_core"
   echo "==> SSH configurado para lm_core."
 elif [ -n "${GITHUB_TOKEN:-}" ]; then
-  git config --global url."https://${GITHUB_TOKEN}@github.com/LucasConstantino92/lm_core".insteadOf "https://github.com/LucasConstantino92/lm_core"
+  git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/LucasConstantino92/lm_core".insteadOf "https://github.com/LucasConstantino92/lm_core"
   echo "==> Token HTTPS configurado para lm_core."
 else
   echo "==> Aviso: nem SSH_PRIVATE_KEY nem GITHUB_TOKEN definidos. Prosseguindo com acesso público."

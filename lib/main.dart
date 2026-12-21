@@ -15,7 +15,7 @@ class JurosApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
-      title: 'Calculadora de Juros',
+      title: 'Juros Fácil',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -27,9 +27,7 @@ class JurosApp extends ConsumerWidget {
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: Colors.black.withValues(alpha: 0.08),
-            ),
+            side: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
           ),
         ),
       ),
@@ -43,9 +41,7 @@ class JurosApp extends ConsumerWidget {
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: Colors.white.withValues(alpha: 0.1),
-            ),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
           ),
         ),
       ),

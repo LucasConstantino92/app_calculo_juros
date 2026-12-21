@@ -7,18 +7,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'interest_controller.g.dart';
 
 class InterestState {
-  const InterestState({
-    required this.config,
-    required this.entries,
-  });
+  const InterestState({required this.config, required this.entries});
 
   final InterestConfig config;
   final List<DebtEntry> entries;
 
-  InterestState copyWith({
-    InterestConfig? config,
-    List<DebtEntry>? entries,
-  }) {
+  InterestState copyWith({InterestConfig? config, List<DebtEntry>? entries}) {
     return InterestState(
       config: config ?? this.config,
       entries: entries ?? this.entries,

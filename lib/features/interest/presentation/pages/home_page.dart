@@ -59,16 +59,17 @@ class _HomePageState extends ConsumerState<HomePage> {
       lastDate: DateTime(2100),
     );
     if (picked != null) {
-      ref.read(interestControllerProvider.notifier).updateConfig(
-            baseDate: picked,
-          );
+      ref
+          .read(interestControllerProvider.notifier)
+          .updateConfig(baseDate: picked);
     }
   }
 
   Future<void> _confirmClearAll() async {
     final confirmed = await const AppDialog(
       title: 'Limpar lançamentos?',
-      content: 'Todos os valores lançados serão removidos para você começar '
+      content:
+          'Todos os valores lançados serão removidos para você começar '
           'um novo cálculo do zero.',
       defaultActionText: 'Limpar',
       cancelActionText: 'Cancelar',
@@ -104,7 +105,21 @@ class _HomePageState extends ConsumerState<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Calculadora de Juros'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                'assets/icon/app_icon.png',
+                width: 28,
+                height: 28,
+              ),
+            ),
+            gapM,
+            const Text('Juros Fácil'),
+          ],
+        ),
         actions: [
           if (result.updatedEntries.isNotEmpty)
             AppShare(
@@ -114,13 +129,12 @@ class _HomePageState extends ConsumerState<HomePage> {
           PopupMenuButton<String>(
             onSelected: (value) {
               if (value == 'example') {
-                ref
-                    .read(interestControllerProvider.notifier)
-                    .loadExampleData();
+                ref.read(interestControllerProvider.notifier).loadExampleData();
                 _syncControllersFromConfig(
                   ref.read(interestControllerProvider).config,
                 );
-                AppToastMessages('Exemplo da planilha carregado.').show(context);
+                AppToastMessages('Exemplo da planilha carregado.')
+                    .show(context);
               } else if (value == 'clear') {
                 _confirmClearAll();
               }
@@ -130,10 +144,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 value: 'example',
                 child: Text('Carregar exemplo da planilha'),
               ),
-              PopupMenuItem(
-                value: 'clear',
-                child: Text('Limpar lançamentos'),
-              ),
+              PopupMenuItem(value: 'clear', child: Text('Limpar lançamentos')),
             ],
           ),
         ],

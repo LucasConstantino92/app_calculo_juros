@@ -7,7 +7,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: JurosApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Calculadora de Juros'), findsOneWidget);
+    expect(find.text('Juros Fácil'), findsOneWidget);
     expect(find.text('R\$ 20.646,55'), findsOneWidget);
   });
 }

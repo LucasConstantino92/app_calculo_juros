@@ -14,14 +14,21 @@ RouteBase get $homeRoute => GoRouteData.$route(
   factory: $HomeRoute._fromState,
   routes: [
     GoRouteData.$route(
-      path: 'entry',
+      path: 'calculation/:calculationId',
       hasOverriddenOnExit: false,
-      factory: $EntryFormRoute._fromState,
-    ),
-    GoRouteData.$route(
-      path: 'schedule',
-      hasOverriddenOnExit: false,
-      factory: $ScheduleRoute._fromState,
+      factory: $CalculationDetailRoute._fromState,
+      routes: [
+        GoRouteData.$route(
+          path: 'entry',
+          hasOverriddenOnExit: false,
+          factory: $EntryFormRoute._fromState,
+        ),
+        GoRouteData.$route(
+          path: 'schedule',
+          hasOverriddenOnExit: false,
+          factory: $ScheduleRoute._fromState,
+        ),
+      ],
     ),
   ],
 );
@@ -46,15 +53,44 @@ mixin $HomeRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
+mixin $CalculationDetailRoute on GoRouteData {
+  static CalculationDetailRoute _fromState(GoRouterState state) =>
+      CalculationDetailRoute(
+        calculationId: state.pathParameters['calculationId']!,
+      );
+
+  CalculationDetailRoute get _self => this as CalculationDetailRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/calculation/${Uri.encodeComponent(_self.calculationId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
 mixin $EntryFormRoute on GoRouteData {
-  static EntryFormRoute _fromState(GoRouterState state) =>
-      EntryFormRoute(entryId: state.uri.queryParameters['entry-id']);
+  static EntryFormRoute _fromState(GoRouterState state) => EntryFormRoute(
+    calculationId: state.pathParameters['calculationId']!,
+    entryId: state.uri.queryParameters['entry-id'],
+  );
 
   EntryFormRoute get _self => this as EntryFormRoute;
 
   @override
   String get location => GoRouteData.$location(
-    '/entry',
+    '/calculation/${Uri.encodeComponent(_self.calculationId)}/entry',
     queryParams: {if (_self.entryId != null) 'entry-id': _self.entryId},
   );
 
@@ -73,10 +109,15 @@ mixin $EntryFormRoute on GoRouteData {
 }
 
 mixin $ScheduleRoute on GoRouteData {
-  static ScheduleRoute _fromState(GoRouterState state) => const ScheduleRoute();
+  static ScheduleRoute _fromState(GoRouterState state) =>
+      ScheduleRoute(calculationId: state.pathParameters['calculationId']!);
+
+  ScheduleRoute get _self => this as ScheduleRoute;
 
   @override
-  String get location => GoRouteData.$location('/schedule');
+  String get location => GoRouteData.$location(
+    '/calculation/${Uri.encodeComponent(_self.calculationId)}/schedule',
+  );
 
   @override
   void go(BuildContext context) => context.go(location);

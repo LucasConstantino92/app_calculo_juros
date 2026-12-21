@@ -59,9 +59,13 @@ class CalculationResult {
   final double totalInterestOverall;
   final bool installmentTooLow;
 
-  String toShareableText(InterestConfig config) {
+  String toShareableText(InterestConfig config, {String? calculationName}) {
+    final header =
+        (calculationName != null && calculationName.trim().isNotEmpty)
+        ? 'RESUMO DO CÁLCULO: ${calculationName.trim().toUpperCase()}'
+        : 'RESUMO DO CÁLCULO DE JUROS';
     final buffer = StringBuffer()
-      ..writeln('RESUMO DO CÁLCULO DE JUROS')
+      ..writeln(header)
       ..writeln('Data base: ${AppFormatters.date(config.baseDate)}')
       ..writeln(
         'Juros: ${AppFormatters.percent(config.monthlyInterestRate)} ao mês '

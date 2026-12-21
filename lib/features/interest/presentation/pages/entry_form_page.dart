@@ -10,8 +10,9 @@ import 'package:juros_app/features/interest/presentation/controllers/interest_co
 import 'package:lm_core/lm_core.dart';
 
 class EntryFormPage extends ConsumerStatefulWidget {
-  const EntryFormPage({this.entryId, super.key});
+  const EntryFormPage({required this.calculationId, this.entryId, super.key});
 
+  final String calculationId;
   final String? entryId;
 
   @override
@@ -28,8 +29,11 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
   @override
   void initState() {
     super.initState();
-    final controller = ref.read(interestControllerProvider.notifier);
-    _existingEntry = controller.findEntryById(widget.entryId);
+    final controller = ref.read(calculationsControllerProvider.notifier);
+    _existingEntry = controller.findEntryById(
+      widget.calculationId,
+      widget.entryId,
+    );
 
     _descriptionController = TextEditingController(
       text: _existingEntry?.description ?? '',
@@ -67,24 +71,30 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
     final amount = AppFormatters.parseDouble(_amountController.text);
     if (amount == null || amount <= 0) return;
 
-    final notifier = ref.read(interestControllerProvider.notifier);
+    final notifier = ref.read(calculationsControllerProvider.notifier);
     final existing = _existingEntry;
     if (existing != null) {
-      notifier.updateEntry(
+      await notifier.updateEntry(
+        widget.calculationId,
         existing.copyWith(
           description: _descriptionController.text.trim(),
           originalAmount: amount,
           originDate: _originDate,
         ),
       );
-      AppToastMessages('Lançamento atualizado.').show(context);
+      if (mounted) {
+        AppToastMessages('Lançamento atualizado.').show(context);
+      }
     } else {
-      notifier.addEntry(
+      await notifier.addEntry(
+        widget.calculationId,
         description: _descriptionController.text.trim(),
         originalAmount: amount,
         originDate: _originDate,
       );
-      AppToastMessages('Lançamento adicionado.').show(context);
+      if (mounted) {
+        AppToastMessages('Lançamento adicionado.').show(context);
+      }
     }
 
     if (mounted) {
@@ -94,7 +104,20 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final config = ref.watch(interestControllerProvider).config;
+    final calculation = ref.watch(
+      calculationByIdProvider(widget.calculationId),
+    );
+
+    if (calculation == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Lançamento')),
+        body: Center(
+          child: AppText.bodyLarge(context, 'Cálculo não encontrado.'),
+        ),
+      );
+    }
+
+    final config = calculation.config;
     final parsedAmount = AppFormatters.parseDouble(_amountController.text) ?? 0;
     final baseDateOnly = DateTime(
       config.baseDate.year,

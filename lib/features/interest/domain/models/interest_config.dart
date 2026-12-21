@@ -6,6 +6,25 @@ class InterestConfig {
     required this.installmentAmount,
   });
 
+  factory InterestConfig.initial() {
+    final now = DateTime.now();
+    return InterestConfig(
+      baseDate: DateTime(now.year, now.month, now.day),
+      intervalDays: 30,
+      monthlyInterestRate: 2.0,
+      installmentAmount: 0,
+    );
+  }
+
+  factory InterestConfig.fromJson(Map<String, dynamic> json) {
+    return InterestConfig(
+      baseDate: DateTime.parse(json['baseDate'] as String),
+      intervalDays: (json['intervalDays'] as num).toInt(),
+      monthlyInterestRate: (json['monthlyInterestRate'] as num).toDouble(),
+      installmentAmount: (json['installmentAmount'] as num).toDouble(),
+    );
+  }
+
   /// Data base para atualização dos valores e início das parcelas.
   final DateTime baseDate;
 
@@ -23,6 +42,15 @@ class InterestConfig {
 
   /// Taxa acumulada por período de parcela em %.
   double get periodInterestRate => dailyInterestRate * intervalDays;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'baseDate': baseDate.toIso8601String(),
+      'intervalDays': intervalDays,
+      'monthlyInterestRate': monthlyInterestRate,
+      'installmentAmount': installmentAmount,
+    };
+  }
 
   InterestConfig copyWith({
     DateTime? baseDate,

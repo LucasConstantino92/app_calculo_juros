@@ -7,20 +7,36 @@ import 'package:juros_app/features/interest/presentation/controllers/interest_co
 import 'package:lm_core/lm_core.dart';
 
 class SchedulePage extends ConsumerWidget {
-  const SchedulePage({super.key});
+  const SchedulePage({required this.calculationId, super.key});
+
+  final String calculationId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watch(interestControllerProvider).config;
-    final result = ref.watch(interestCalculationProvider);
+    final calculation = ref.watch(calculationByIdProvider(calculationId));
+    final result = ref.watch(calculationResultByIdProvider(calculationId));
+
+    if (calculation == null || result == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Cronograma de Parcelas')),
+        body: Center(
+          child: AppText.bodyLarge(context, 'Cálculo não encontrado.'),
+        ),
+      );
+    }
+
+    final config = calculation.config;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cronograma de Parcelas'),
+        title: Text('Parcelas • ${calculation.name}'),
         actions: [
           if (result.installments.isNotEmpty)
             AppShare(
-              content: result.toShareableText(config),
+              content: result.toShareableText(
+                config,
+                calculationName: calculation.name,
+              ),
               buttonLabel: null,
             ),
         ],

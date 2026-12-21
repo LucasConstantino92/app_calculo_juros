@@ -74,6 +74,8 @@ class CalculationsController extends _$CalculationsController {
     int? intervalDays,
     double? monthlyInterestRate,
     double? installmentAmount,
+    PaymentMode? paymentMode,
+    int? installmentCount,
   }) async {
     final now = DateTime.now();
     final next = [
@@ -85,6 +87,8 @@ class CalculationsController extends _$CalculationsController {
               intervalDays: intervalDays,
               monthlyInterestRate: monthlyInterestRate,
               installmentAmount: installmentAmount,
+              paymentMode: paymentMode,
+              installmentCount: installmentCount,
             ),
             updatedAt: now,
           )

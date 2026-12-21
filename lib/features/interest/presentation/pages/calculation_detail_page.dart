@@ -23,6 +23,7 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
   final TextEditingController _rateController = TextEditingController();
   final TextEditingController _intervalController = TextEditingController();
   final TextEditingController _installmentController = TextEditingController();
+  final TextEditingController _countController = TextEditingController();
   bool _initialized = false;
 
   @override
@@ -30,6 +31,7 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
     _rateController.dispose();
     _intervalController.dispose();
     _installmentController.dispose();
+    _countController.dispose();
     super.dispose();
   }
 
@@ -41,6 +43,7 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
     _installmentController.text = config.installmentAmount > 0
         ? AppFormatters.number(config.installmentAmount)
         : '';
+    _countController.text = config.installmentCount.toString();
   }
 
   Future<void> _pickBaseDate(DateTime current) async {
@@ -195,9 +198,11 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
               gap,
               _ParametersCard(
                 config: config,
+                result: result,
                 rateController: _rateController,
                 intervalController: _intervalController,
                 installmentController: _installmentController,
+                countController: _countController,
                 onPickBaseDate: () => _pickBaseDate(config.baseDate),
                 onRateChanged: (value) {
                   final parsed = AppFormatters.parseDouble(value);
@@ -227,6 +232,11 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
                       .read(calculationsControllerProvider.notifier)
                       .updateConfig(widget.calculationId, intervalDays: days);
                 },
+                onPaymentModeChanged: (mode) {
+                  ref
+                      .read(calculationsControllerProvider.notifier)
+                      .updateConfig(widget.calculationId, paymentMode: mode);
+                },
                 onInstallmentChanged: (value) {
                   final trimmed = value.trim();
                   if (trimmed.isEmpty) {
@@ -247,6 +257,26 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
                           installmentAmount: parsed,
                         );
                   }
+                },
+                onCountChanged: (value) {
+                  final parsed = AppFormatters.parseInt(value);
+                  if (parsed != null && parsed > 0) {
+                    ref
+                        .read(calculationsControllerProvider.notifier)
+                        .updateConfig(
+                          widget.calculationId,
+                          installmentCount: parsed,
+                        );
+                  }
+                },
+                onQuickCountTap: (count) {
+                  _countController.text = count.toString();
+                  ref
+                      .read(calculationsControllerProvider.notifier)
+                      .updateConfig(
+                        widget.calculationId,
+                        installmentCount: count,
+                      );
                 },
               ),
               gap,
@@ -378,6 +408,13 @@ class _SummaryCard extends StatelessWidget {
                       ? 'Parcela baixa'
                       : '${result.installments.length}x',
                 ),
+                if (result.installments.isNotEmpty)
+                  _MetricItem(
+                    label: 'Valor/parcela',
+                    value: AppFormatters.currency(
+                      result.installments.first.paymentAmount,
+                    ),
+                  ),
                 _MetricItem(
                   label: 'Total a pagar',
                   value: AppFormatters.currency(result.totalPaid),
@@ -441,25 +478,35 @@ class _MetricItem extends StatelessWidget {
 class _ParametersCard extends StatelessWidget {
   const _ParametersCard({
     required this.config,
+    required this.result,
     required this.rateController,
     required this.intervalController,
     required this.installmentController,
+    required this.countController,
     required this.onPickBaseDate,
     required this.onRateChanged,
     required this.onIntervalChanged,
     required this.onQuickIntervalTap,
+    required this.onPaymentModeChanged,
     required this.onInstallmentChanged,
+    required this.onCountChanged,
+    required this.onQuickCountTap,
   });
 
   final InterestConfig config;
+  final CalculationResult result;
   final TextEditingController rateController;
   final TextEditingController intervalController;
   final TextEditingController installmentController;
+  final TextEditingController countController;
   final VoidCallback onPickBaseDate;
   final ValueChanged<String> onRateChanged;
   final ValueChanged<String> onIntervalChanged;
   final ValueChanged<int> onQuickIntervalTap;
+  final ValueChanged<PaymentMode> onPaymentModeChanged;
   final ValueChanged<String> onInstallmentChanged;
+  final ValueChanged<String> onCountChanged;
+  final ValueChanged<int> onQuickCountTap;
 
   @override
   Widget build(BuildContext context) {
@@ -527,18 +574,92 @@ class _ParametersCard extends StatelessWidget {
                   ),
               ],
             ),
-            gapM,
-            AppTextField(
-              'Valor das parcelas (R\$)',
-              installmentController,
-              hintText: 'Ex.: 1500,00',
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              prefixText: 'R\$ ',
-              textInputAction: TextInputAction.done,
-              onChanged: onInstallmentChanged,
+            gap,
+            AppText.labelLarge(context, 'Como deseja parcelar?', bold: true),
+            gapS,
+            SegmentedButton<PaymentMode>(
+              segments: const [
+                ButtonSegment(
+                  value: PaymentMode.byAmount,
+                  label: Text('Valor (R\$)'),
+                  icon: Icon(Icons.attach_money),
+                ),
+                ButtonSegment(
+                  value: PaymentMode.byCount,
+                  label: Text('Nº parcelas'),
+                  icon: Icon(Icons.format_list_numbered),
+                ),
+              ],
+              selected: {config.paymentMode},
+              onSelectionChanged: (selection) {
+                onPaymentModeChanged(selection.first);
+              },
             ),
+            gapM,
+            if (config.paymentMode == PaymentMode.byAmount)
+              AppTextField(
+                'Valor das parcelas (R\$)',
+                installmentController,
+                hintText: 'Ex.: 1500,00',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                prefixText: 'R\$ ',
+                textInputAction: TextInputAction.done,
+                onChanged: onInstallmentChanged,
+              )
+            else ...[
+              AppTextField(
+                'Quantidade de parcelas',
+                countController,
+                hintText: 'Ex.: 7, 8, 10...',
+                keyboardType: TextInputType.number,
+                prefixIcon: const Icon(Icons.tag),
+                textInputAction: TextInputAction.done,
+                onChanged: onCountChanged,
+              ),
+              gapS,
+              Wrap(
+                spacing: AppDimens.kPaddingM,
+                runSpacing: AppDimens.kPaddingS,
+                children: [
+                  for (final count in [3, 5, 6, 7, 8, 10, 12])
+                    ChoiceChip(
+                      label: Text('${count}x'),
+                      selected: config.installmentCount == count,
+                      onSelected: (_) => onQuickCountTap(count),
+                    ),
+                ],
+              ),
+              if (result.installments.isNotEmpty) ...[
+                gapM,
+                Container(
+                  padding: padM,
+                  decoration: BoxDecoration(
+                    color: context.colorScheme.primaryContainer.withValues(
+                      alpha: 0.4,
+                    ),
+                    borderRadius: AppDimens.defaultBorder(radius: 12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      AppText.bodyMedium(
+                        context,
+                        'Parcela calculada (${result.installments.length}x):',
+                      ),
+                      AppText.titleMedium(
+                        context,
+                        AppFormatters.currency(
+                          result.installments.first.paymentAmount,
+                        ),
+                        color: context.colorScheme.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
             gapM,
             Container(
               padding: padM,

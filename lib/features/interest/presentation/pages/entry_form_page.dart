@@ -152,7 +152,7 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
                 AppTextField(
                   'Descrição (opcional)',
                   _descriptionController,
-                  hintText: 'Ex: Cheque 1, Nota, Empréstimo...',
+                  hintText: 'Ex: Duplicata 1, Cheque, Nota...',
                   prefixIcon: const Icon(Icons.description_outlined),
                 ),
                 gap,

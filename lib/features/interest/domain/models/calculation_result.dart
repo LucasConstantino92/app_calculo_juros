@@ -64,6 +64,14 @@ class CalculationResult {
         (calculationName != null && calculationName.trim().isNotEmpty)
         ? 'RESUMO DO CÁLCULO: ${calculationName.trim().toUpperCase()}'
         : 'RESUMO DO CÁLCULO DE JUROS';
+    final installmentSummary =
+        config.paymentMode == PaymentMode.byCount && installments.isNotEmpty
+        ? '${installments.length}x de '
+              '${AppFormatters.currency(installments.first.paymentAmount)} '
+              'a cada ${config.intervalDays} dias'
+        : '${AppFormatters.currency(config.installmentAmount)} '
+              'a cada ${config.intervalDays} dias';
+
     final buffer = StringBuffer()
       ..writeln(header)
       ..writeln('Data base: ${AppFormatters.date(config.baseDate)}')
@@ -71,10 +79,7 @@ class CalculationResult {
         'Juros: ${AppFormatters.percent(config.monthlyInterestRate)} ao mês '
         '(${AppFormatters.percent(config.dailyInterestRate, decimals: 3)}/dia)',
       )
-      ..writeln(
-        'Parcelas: ${AppFormatters.currency(config.installmentAmount)} '
-        'a cada ${config.intervalDays} dias',
-      )
+      ..writeln('Parcelas: $installmentSummary')
       ..writeln('')
       ..writeln('LANÇAMENTOS ATUALIZADOS:');
 

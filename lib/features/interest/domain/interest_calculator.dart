@@ -14,6 +14,26 @@ class InterestCalculator {
   static DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 
+  /// Calcula o valor da parcela fixa (Price antecipada, com 1ª parcela na data base)
+  /// para quitar [principal] em exatamente [count] parcelas com taxa [periodRateFraction]
+  /// aplicada sobre o saldo restante a cada período.
+  static double _computeFixedInstallment({
+    required double principal,
+    required int count,
+    required double periodRateFraction,
+  }) {
+    if (count <= 1) return _round2(principal);
+    if (periodRateFraction <= 0) return _round2(principal / count);
+
+    final factorN = math.pow(1 + periodRateFraction, count).toDouble();
+    final factorNMinus1 = math
+        .pow(1 + periodRateFraction, count - 1)
+        .toDouble();
+    final rawPayment =
+        principal * (periodRateFraction * factorNMinus1) / (factorN - 1);
+    return _round2(rawPayment);
+  }
+
   static CalculationResult calculate(
     InterestConfig config,
     List<DebtEntry> entries,
@@ -56,50 +76,96 @@ class InterestCalculator {
     double totalPaid = 0;
     double totalInstallmentInterest = 0;
 
-    if (totalUpdated > 0 &&
-        config.installmentAmount > 0 &&
-        config.intervalDays > 0) {
-      double currentBalance = totalUpdated;
-      int number = 1;
-
-      while (currentBalance > 0 && number <= _maxInstallments) {
-        final dueDate = baseDate.add(
-          Duration(days: config.intervalDays * (number - 1)),
-        );
-        final payment = math.min(currentBalance, config.installmentAmount);
-        final balanceAfterPayment = _round2(currentBalance - payment);
-        final nextInterest = balanceAfterPayment > 0
-            ? _round2(balanceAfterPayment * periodRateFraction)
-            : 0.0;
-
-        installments.add(
-          InstallmentRow(
-            number: number,
-            dueDate: dueDate,
-            startingBalance: currentBalance,
-            paymentAmount: payment,
-            balanceAfterPayment: balanceAfterPayment,
-            nextPeriodInterest: nextInterest,
-          ),
+    if (totalUpdated > 0 && config.intervalDays > 0) {
+      if (config.paymentMode == PaymentMode.byCount &&
+          config.installmentCount > 0) {
+        final targetCount = math.min(config.installmentCount, _maxInstallments);
+        final fixedPayment = _computeFixedInstallment(
+          principal: totalUpdated,
+          count: targetCount,
+          periodRateFraction: periodRateFraction,
         );
 
-        totalPaid = _round2(totalPaid + payment);
-        totalInstallmentInterest = _round2(
-          totalInstallmentInterest + nextInterest,
-        );
+        double currentBalance = totalUpdated;
+        for (int number = 1; number <= targetCount; number++) {
+          final dueDate = baseDate.add(
+            Duration(days: config.intervalDays * (number - 1)),
+          );
+          final isLast = number == targetCount;
+          final payment = isLast
+              ? currentBalance
+              : math.min(currentBalance, fixedPayment);
+          final balanceAfterPayment = _round2(currentBalance - payment);
+          final nextInterest = (!isLast && balanceAfterPayment > 0)
+              ? _round2(balanceAfterPayment * periodRateFraction)
+              : 0.0;
 
-        if (balanceAfterPayment <= 0) {
-          break;
+          installments.add(
+            InstallmentRow(
+              number: number,
+              dueDate: dueDate,
+              startingBalance: currentBalance,
+              paymentAmount: payment,
+              balanceAfterPayment: balanceAfterPayment,
+              nextPeriodInterest: nextInterest,
+            ),
+          );
+
+          totalPaid = _round2(totalPaid + payment);
+          totalInstallmentInterest = _round2(
+            totalInstallmentInterest + nextInterest,
+          );
+
+          if (balanceAfterPayment <= 0) {
+            break;
+          }
+
+          currentBalance = _round2(balanceAfterPayment + nextInterest);
         }
+      } else if (config.paymentMode == PaymentMode.byAmount &&
+          config.installmentAmount > 0) {
+        double currentBalance = totalUpdated;
+        int number = 1;
 
-        final nextBalance = _round2(balanceAfterPayment + nextInterest);
-        if (nextBalance >= currentBalance) {
-          installmentTooLow = true;
-          break;
+        while (currentBalance > 0 && number <= _maxInstallments) {
+          final dueDate = baseDate.add(
+            Duration(days: config.intervalDays * (number - 1)),
+          );
+          final payment = math.min(currentBalance, config.installmentAmount);
+          final balanceAfterPayment = _round2(currentBalance - payment);
+          final nextInterest = balanceAfterPayment > 0
+              ? _round2(balanceAfterPayment * periodRateFraction)
+              : 0.0;
+
+          installments.add(
+            InstallmentRow(
+              number: number,
+              dueDate: dueDate,
+              startingBalance: currentBalance,
+              paymentAmount: payment,
+              balanceAfterPayment: balanceAfterPayment,
+              nextPeriodInterest: nextInterest,
+            ),
+          );
+
+          totalPaid = _round2(totalPaid + payment);
+          totalInstallmentInterest = _round2(
+            totalInstallmentInterest + nextInterest,
+          );
+
+          if (balanceAfterPayment <= 0) {
+            break;
+          }
+
+          final nextBalance = _round2(balanceAfterPayment + nextInterest);
+          if (nextBalance >= currentBalance) {
+            installmentTooLow = true;
+            break;
+          }
+
+          currentBalance = nextBalance;
+          number++;
         }
-
-        currentBalance = nextBalance;
-        number++;
       }
     }
 

@@ -111,5 +111,68 @@ void main() {
 
       expect(result.installmentTooLow, isTrue);
     });
+
+    test(
+      'calculates exact installments in byCount mode for multiple duplicatas',
+      () {
+        final entries = [
+          DebtEntry(
+            id: '1',
+            originalAmount: 3716.66,
+            originDate: DateTime(2026, 12, 5),
+          ),
+          DebtEntry(
+            id: '2',
+            originalAmount: 3666.68,
+            originDate: DateTime(2026, 12, 6),
+          ),
+          DebtEntry(
+            id: '3',
+            originalAmount: 3716.66,
+            originDate: DateTime(2026, 12, 20),
+          ),
+          DebtEntry(
+            id: '4',
+            originalAmount: 1833.33,
+            originDate: DateTime(2026, 12, 21),
+          ),
+          DebtEntry(
+            id: '5',
+            originalAmount: 3666.66,
+            originDate: DateTime(2026, 12, 21),
+          ),
+          DebtEntry(
+            id: '6',
+            originalAmount: 3666.66,
+            originDate: DateTime(2027, 1, 5),
+          ),
+        ];
+
+        final config8x = InterestConfig(
+          baseDate: DateTime(2027, 1, 15),
+          intervalDays: 7,
+          monthlyInterestRate: 2.0,
+          installmentAmount: 0,
+          paymentMode: PaymentMode.byCount,
+          installmentCount: 8,
+        );
+
+        final result = InterestCalculator.calculate(config8x, entries);
+
+        expect(result.totalUpdatedAtBaseDate, 20646.55);
+        expect(result.installments.length, 8);
+        expect(result.installments.last.balanceAfterPayment, 0.0);
+        expect(result.installments.last.nextPeriodInterest, 0.0);
+
+        // All installments are equal (within cent rounding on the final one)
+        final firstPayment = result.installments.first.paymentAmount;
+        for (final row in result.installments) {
+          expect(
+            (row.paymentAmount - firstPayment).abs(),
+            lessThanOrEqualTo(0.05),
+          );
+        }
+      },
+    );
   });
 }

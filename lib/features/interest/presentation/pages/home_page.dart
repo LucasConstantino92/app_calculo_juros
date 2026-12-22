@@ -57,7 +57,7 @@ class HomePage extends ConsumerWidget {
   ) async {
     final confirmed = await AppDialog(
       title: 'Excluir cálculo?',
-      content: 'Deseja excluir "${calc.name}" e todos os seus lançamentos?',
+      content: 'Deseja excluir "${calc.name}" e todas as suas notas?',
       defaultActionText: 'Excluir',
       cancelActionText: 'Cancelar',
     ).showAlertDialog(context);
@@ -224,8 +224,8 @@ class _CalculationCard extends StatelessWidget {
     );
 
     final entriesLabel = calculation.entries.length == 1
-        ? '1 lançamento'
-        : '${calculation.entries.length} lançamentos';
+        ? '1 nota'
+        : '${calculation.entries.length} notas';
     final installmentsLabel = result.installments.isEmpty
         ? 'Sem parcelas'
         : '${result.installments.length}x';

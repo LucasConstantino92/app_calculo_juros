@@ -83,7 +83,7 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
         ),
       );
       if (mounted) {
-        AppToastMessages('Lançamento atualizado.').show(context);
+        AppToastMessages('Nota atualizada.').show(context);
       }
     } else {
       await notifier.addEntry(
@@ -93,7 +93,7 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
         originDate: _originDate,
       );
       if (mounted) {
-        AppToastMessages('Lançamento adicionado.').show(context);
+        AppToastMessages('Nota adicionada.').show(context);
       }
     }
 
@@ -110,7 +110,7 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
 
     if (calculation == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Lançamento')),
+        appBar: AppBar(title: const Text('Nota / Duplicata')),
         body: Center(
           child: AppText.bodyLarge(context, 'Cálculo não encontrado.'),
         ),
@@ -139,7 +139,9 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _existingEntry == null ? 'Novo Lançamento' : 'Editar Lançamento',
+          _existingEntry == null
+              ? 'Nova Nota / Duplicata'
+              : 'Editar Nota / Duplicata',
         ),
       ),
       body: SingleChildScrollView(
@@ -178,7 +180,7 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
                   onTap: _pickOriginDate,
                   child: InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Data do lançamento',
+                      labelText: 'Data de vencimento',
                       prefixIcon: const Icon(Icons.calendar_today),
                       suffixIcon: const Icon(Icons.edit_calendar_outlined),
                       border: OutlineInputBorder(
@@ -226,7 +228,7 @@ class _EntryFormPageState extends ConsumerState<EntryFormPage> {
                 gapXL,
                 AppButton(
                   labelText: _existingEntry == null
-                      ? 'Adicionar lançamento'
+                      ? 'Adicionar nota'
                       : 'Salvar alterações',
                   icon: const Icon(Icons.check),
                   onPressed: _save,

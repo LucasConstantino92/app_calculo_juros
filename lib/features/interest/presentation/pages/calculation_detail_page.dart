@@ -79,8 +79,8 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
 
   Future<void> _confirmClearAll() async {
     final confirmed = await const AppDialog(
-      title: 'Limpar lançamentos?',
-      content: 'Todos os valores lançados neste cálculo serão removidos.',
+      title: 'Limpar notas?',
+      content: 'Todas as notas e duplicatas deste cálculo serão removidas.',
       defaultActionText: 'Limpar',
       cancelActionText: 'Cancelar',
     ).showAlertDialog(context);
@@ -90,17 +90,17 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
           .read(calculationsControllerProvider.notifier)
           .clearEntries(widget.calculationId);
       if (mounted) {
-        AppToastMessages('Lançamentos limpos.').show(context);
+        AppToastMessages('Notas limpas.').show(context);
       }
     }
   }
 
   Future<void> _confirmRemoveEntry(UpdatedDebtEntry item) async {
     final confirmed = await AppDialog(
-      title: 'Remover lançamento?',
+      title: 'Remover nota?',
       content:
           'Deseja remover ${AppFormatters.currency(item.entry.originalAmount)} '
-          'de ${AppFormatters.date(item.entry.originDate)}?',
+          'com vencimento em ${AppFormatters.date(item.entry.originDate)}?',
       defaultActionText: 'Remover',
       cancelActionText: 'Cancelar',
     ).showAlertDialog(context);
@@ -110,7 +110,7 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
           .read(calculationsControllerProvider.notifier)
           .removeEntry(widget.calculationId, item.entry.id);
       if (mounted) {
-        AppToastMessages('Lançamento removido.').show(context);
+        AppToastMessages('Nota removida.').show(context);
       }
     }
   }
@@ -177,7 +177,7 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
             },
             itemBuilder: (context) => const [
               PopupMenuItem(value: 'rename', child: Text('Renomear cálculo')),
-              PopupMenuItem(value: 'clear', child: Text('Limpar lançamentos')),
+              PopupMenuItem(value: 'clear', child: Text('Limpar notas')),
             ],
           ),
         ],
@@ -285,7 +285,7 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
                   Expanded(
                     child: AppText.titleLarge(
                       context,
-                      'Lançamentos (${result.updatedEntries.length})',
+                      'Notas / Duplicatas (${result.updatedEntries.length})',
                       bold: true,
                     ),
                   ),
@@ -314,14 +314,14 @@ class _CalculationDetailPageState extends ConsumerState<CalculationDetailPage> {
                         gapM,
                         AppText.titleMedium(
                           context,
-                          'Nenhum valor lançado ainda',
+                          'Nenhuma nota adicionada ainda',
                           textAlign: TextAlign.center,
                         ),
                         gapS,
                         AppText.bodyMedium(
                           context,
-                          'Adicione um ou mais valores com suas datas para '
-                          'calcular os juros até a data base e simular as parcelas.',
+                          'Adicione uma ou mais notas/duplicatas com suas datas '
+                          'de vencimento para calcular os juros e simular as parcelas.',
                           textAlign: TextAlign.center,
                           color: context.colorScheme.onSurfaceVariant,
                         ),
@@ -523,7 +523,7 @@ class _ParametersCard extends StatelessWidget {
               onTap: onPickBaseDate,
               child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: 'Data base / 1ª parcela',
+                  labelText: 'Data do pagamento / 1ª parcela',
                   prefixIcon: const Icon(Icons.event),
                   suffixIcon: const Icon(Icons.edit_calendar_outlined),
                   border: OutlineInputBorder(
@@ -706,7 +706,7 @@ class _EntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = item.entry.description.isEmpty
-        ? 'Lançamento de ${AppFormatters.date(item.entry.originDate)}'
+        ? 'Nota venc. ${AppFormatters.date(item.entry.originDate)}'
         : item.entry.description;
 
     return Card(
@@ -725,7 +725,7 @@ class _EntryTile extends StatelessWidget {
                     gapS,
                     AppText.bodySmall(
                       context,
-                      'Data: ${AppFormatters.date(item.entry.originDate)} • '
+                      'Venc.: ${AppFormatters.date(item.entry.originDate)} • '
                       '${item.daysElapsed} dias • '
                       '${AppFormatters.percent(item.interestPercent)}',
                       color: context.colorScheme.onSurfaceVariant,

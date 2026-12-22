@@ -81,7 +81,7 @@ class CalculationResult {
       )
       ..writeln('Parcelas: $installmentSummary')
       ..writeln('')
-      ..writeln('LANÇAMENTOS ATUALIZADOS:');
+      ..writeln('NOTAS / DUPLICATAS ATUALIZADAS:');
 
     for (final item in updatedEntries) {
       final label = item.entry.description.isEmpty

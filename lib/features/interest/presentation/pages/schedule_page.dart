@@ -93,8 +93,8 @@ class SchedulePage extends ConsumerWidget {
                     padding: padDefault,
                     child: AppText.bodyMedium(
                       context,
-                      'Adicione lançamentos e informe o valor da parcela para '
-                      'visualizar o cronograma.',
+                      'Adicione notas/duplicatas e informe o valor ou número '
+                      'de parcelas para visualizar o cronograma.',
                       textAlign: TextAlign.center,
                     ),
                   ),
